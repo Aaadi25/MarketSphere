@@ -6,7 +6,9 @@ on:
     inputs:
       rollback_tag: { description: "Image tag (git sha) to roll production back to", required: false }
 permissions: { contents: read, packages: write }
-concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   api:
@@ -104,7 +106,7 @@ jobs:
         with:
           context: ${{ matrix.svc.ctx }}
           push: ${{ github.ref == 'refs/heads/main' }}
-          tags: ghcr.io/${{ github.repository_owner }}/marketsphere-${{ matrix.svc.name }}:${{ github.sha }}
+          tags: ghcr.io/aaadi25/marketsphere-${{ matrix.svc.name }}:${{ github.sha }}
           build-args: NEXT_PUBLIC_API_URL=http://localhost:4000
 
   deploy-staging:
