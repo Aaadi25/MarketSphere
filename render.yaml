@@ -1,0 +1,60 @@
+# Render Blueprint: New > Blueprint > pick this repo. Free plan. Redis/worker intentionally NOT deployed (see Known limitations).
+databases:
+  - name: marketsphere-db
+    plan: free
+    databaseName: marketsphere
+    user: marketsphere
+    ipAllowList: []          # no public access: only Render services on the private network
+services:
+  - type: web
+    name: marketsphere-api
+    runtime: docker
+    plan: free
+    rootDir: apps/api
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase: { name: marketsphere-db, property: connectionString }
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PAYMENT_WEBHOOK_SECRET
+        generateValue: true
+      - key: SHIPPING_WEBHOOK_SECRET
+        generateValue: true
+      - key: SERVICE_TOKEN
+        generateValue: true
+      - key: RECS_URL
+        fromService: { type: web, name: marketsphere-py, property: host }
+      - key: SEED_ON_START
+        value: "true"
+      - key: AI_PROVIDER
+        value: mock
+      - key: CORS_ORIGIN
+        fromService: { type: web, name: marketsphere-web, property: host }
+      - key: APP_URL
+        fromService: { type: web, name: marketsphere-web, property: host }
+  - type: web
+    name: marketsphere-web
+    runtime: docker
+    plan: free
+    rootDir: apps/web
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        fromService: { type: web, name: marketsphere-api, property: host }
+  - type: web
+    name: marketsphere-py
+    runtime: docker
+    plan: free
+    rootDir: services/py
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: marketsphere-db, property: connectionString }
+      - key: SERVICE_TOKEN
+        fromService: { type: web, name: marketsphere-api, envVarKey: SERVICE_TOKEN }

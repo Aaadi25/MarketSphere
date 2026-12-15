@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.env
+.env.local
+*.log
+test-results/
+coverage/
+__pycache__/
+.pytest_cache/
+.venv/
+dist/
+*.zip

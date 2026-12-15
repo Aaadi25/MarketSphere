@@ -1,0 +1,13 @@
+# Known limitations (Section 9) — honest list
+- **Mock integrations:** payments (MockPay), shipping (MockShip), email (audit-log outbox), object storage (in-memory) and the LLM (deterministic extractive mock) are sandbox mocks, not production integrations.
+- **Redis/BullMQ worker** runs in Docker Compose only; not deployed on Render free tier (API interval sweeper used instead).
+- **Embeddings** are hashing-based (word overlap, not semantic); stored as `real[]` with cosine in app code instead of pgvector.
+- **Agent orchestration** is a hand-rolled state machine (LangGraph-equivalent), single workflow (restock).
+- **Fulfilment** reserves each line from a single warehouse (no split-warehouse allocation).
+- **Backups:** Render free Postgres has no automated backups and expires after 30 days; restore was verified locally only.
+- **Staging environment:** CI defines staging/production gates; only one Render stack is provisioned on the free plan.
+- **Branch protection / required reviews** are GitHub settings the repo owner must enable (templates + CODEOWNERS are in repo).
+- **Docker builds** were not executed in the build sandbox (network policy); they run in CI and on Render.
+- **Coverage %** not measured. CI run evidence must be captured after first push.
+- **Access tokens in localStorage** (XSS-exposed by design trade-off); mitigated by short 15-min expiry, strict output escaping, no HTML rendering of user/AI content.
+- Search relevance tuning and accessibility were tested manually + by component tests, not by an automated a11y scanner.

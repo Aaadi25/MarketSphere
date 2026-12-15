@@ -1,0 +1,63 @@
+# Full local environment: web, api, worker, python service, postgres, redis.
+# Usage: docker compose up --build   then open http://localhost:3000
+name: marketsphere
+x-api-env: &api-env
+  NODE_ENV: production
+  DATABASE_URL: postgres://ms:${POSTGRES_PASSWORD:-ms}@db:5432/marketsphere
+  REDIS_URL: redis://redis:6379
+  JWT_SECRET: ${JWT_SECRET:-local-dev-jwt-secret}
+  PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-local-dev-webhook}
+  SHIPPING_WEBHOOK_SECRET: ${SHIPPING_WEBHOOK_SECRET:-local-dev-ship}
+  SERVICE_TOKEN: ${SERVICE_TOKEN:-local-dev-service-token}
+  RECS_URL: http://py:8000
+  CORS_ORIGIN: http://localhost:3000
+  AI_ENABLED: ${AI_ENABLED:-true}
+  AI_PROVIDER: ${AI_PROVIDER:-mock}
+  AI_MODEL: ${AI_MODEL:-mock-1}
+  AI_BASE_URL: ${AI_BASE_URL:-}
+  AI_API_KEY: ${AI_API_KEY:-}
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: ms, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-ms}", POSTGRES_DB: marketsphere }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [backend]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U ms -d marketsphere"], interval: 5s, retries: 10 }
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    networks: [backend]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 10 }
+  api:
+    build: ./apps/api
+    environment: { <<: *api-env, SEED_ON_START: "true" }
+    ports: ["4000:4000"]
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_healthy } }
+    networks: [backend, frontend]
+    deploy: { resources: { limits: { cpus: "1.0", memory: 512M } } }
+  worker:
+    build: ./apps/api
+    command: ["node", "--import", "tsx", "src/worker.ts"]
+    environment: { <<: *api-env, MIGRATE_ON_START: "false" }
+    depends_on: { api: { condition: service_healthy } }
+    networks: [backend]
+    healthcheck: { disable: true }
+    deploy: { resources: { limits: { cpus: "0.5", memory: 256M } } }
+  py:
+    build: ./services/py
+    environment:
+      DATABASE_URL: postgres://ms:${POSTGRES_PASSWORD:-ms}@db:5432/marketsphere
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-local-dev-service-token}
+    depends_on: { db: { condition: service_healthy } }
+    networks: [backend]
+    deploy: { resources: { limits: { cpus: "0.5", memory: 256M } } }
+  web:
+    build: { context: ./apps/web, args: { NEXT_PUBLIC_API_URL: "http://localhost:4000" } }
+    ports: ["3000:3000"]
+    depends_on: { api: { condition: service_healthy } }
+    networks: [frontend]
+volumes: { pgdata: {}, redisdata: {} }
+networks:
+  backend: { internal: true }   # db/redis/py not reachable from outside
+  frontend: {}

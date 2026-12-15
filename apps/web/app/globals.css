@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* MarketSphere design tokens: deep indigo/violet brand + warm orange accent */
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --color-brand-50: #f3f1ff;
+  --color-brand-100: #e9e5ff;
+  --color-brand-200: #d4ccff;
+  --color-brand-300: #b2a3ff;
+  --color-brand-400: #8f72ff;
+  --color-brand-500: #6d45f7;
+  --color-brand-600: #5b2ee6;
+  --color-brand-700: #4a22c2;
+  --color-brand-800: #3b1d9c;
+  --color-brand-900: #2a1570;
+  --color-brand-950: #170b40;
+  --color-accent-400: #ffa95c;
+  --color-accent-500: #ff8a2a;
+  --color-accent-600: #f06d0b;
+  --color-ink-900: #0f0d1f;
+  --color-ink-800: #18152e;
+  --color-ink-700: #241f42;
+  --shadow-soft: 0 10px 30px -12px rgb(42 21 112 / 0.25);
+  --radius-xl2: 1.25rem;
+}
+
+body { @apply bg-brand-50/40 text-slate-900 antialiased dark:bg-ink-900 dark:text-slate-100; }
+:focus-visible { @apply outline-2 outline-offset-2 outline-accent-500; }
+.skeleton { @apply animate-pulse rounded-lg bg-slate-200 dark:bg-ink-700; }
+.input { @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm shadow-sm transition placeholder:text-slate-400 focus:border-brand-400 focus:ring-4 focus:ring-brand-100 focus:outline-none dark:border-ink-700 dark:bg-ink-800 dark:focus:ring-brand-900; }
+.input[aria-invalid="true"] { @apply border-rose-400 focus:ring-rose-100; }

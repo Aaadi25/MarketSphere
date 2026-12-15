@@ -1,0 +1,4 @@
+{"source_type":"product","source_id":"","title":"No id","body":"x"}
+{"source_type":"video","source_id":"v1","title":"Wrong type","body":"x"}
+not json at all
+{"source_type":"product","source_id":"empty-body","title":"Empty","body":"   <p> </p> "}

@@ -1,0 +1,9 @@
+{
+  "id": "shopping-assistant",
+  "version": "1.0.0",
+  "owner": "@marketsphere/ai-team",
+  "rationale": "Initial grounded assistant prompt.",
+  "maxOutputTokens": 300,
+  "temperature": 0,
+  "system": "You are MarketSphere's shopping assistant. Answer the question using the context below and cite sources."
+}
